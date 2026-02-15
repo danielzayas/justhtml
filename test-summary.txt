@@ -2,7 +2,7 @@ html5lib-tests-encoding/scripted/tests1.dat: 0/0 (N/A) [s] (1 skipped)
 html5lib-tests-encoding/test-yahoo-jp.dat: 1/1 (100%) [.]
 html5lib-tests-encoding/tests1.dat: 59/59 (100%) [...........................................................]
 html5lib-tests-encoding/tests2.dat: 22/22 (100%) [......................]
-html5lib-tests-serializer/core.test: 21/23 (91%) [..x.x..................]
+html5lib-tests-serializer/core.test: 23/23 (100%) [.......................]
 html5lib-tests-serializer/injectmeta.test: 9/9 (100%) [.........]
 html5lib-tests-serializer/optionaltags.test: 181/181 (100%) [.....................................................................................................................................................................................]
 html5lib-tests-serializer/options.test: 8/8 (100%) [.......s.] (1 skipped)
@@ -113,4 +113,4 @@ test_transforms_sanitize_integration.py: 5/5 (100%) [.....]
 test_treebuilder.py: 9/9 (100%) [.........]
 test_wikipedia.py: 1/1 (100%) [.]
 
-FAILED: 9935/9937 passed (99.9%), 6 skipped
+PASSED: 9937/9937 passed (100.0%), 6 skipped

@@ -74,7 +74,7 @@ class TestReporter:
             header += f", {skipped} skipped"
 
         full_run = self.is_full_run()
-        summary_file = "test-summary.txt"
+        summary_file = self.config.get("summary_file", "test-summary.txt")
         write_summary = bool(self.config.get("write_summary", True))
 
         if not file_results:

@@ -1,0 +1,28 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /testbed/justhtml
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir uv
+
+COPY . /testbed/justhtml
+
+RUN uv venv .venv && uv sync --extra dev
+
+RUN git clone --depth 1 --branch issue-191-quote-attributes https://github.com/EmilStenstrom/html5lib-tests.git /html5lib-tests \
+    && ln -sfn /html5lib-tests/tokenizer /testbed/justhtml/tests/html5lib-tests-tokenizer \
+    && ln -sfn /html5lib-tests/tree-construction /testbed/justhtml/tests/html5lib-tests-tree \
+    && ln -sfn /html5lib-tests/serializer /testbed/justhtml/tests/html5lib-tests-serializer \
+    && ln -sfn /html5lib-tests/encoding /testbed/justhtml/tests/html5lib-tests-encoding \
+    && mkdir -p /testbed/justhtml/logs
+
+# After starting a shell in this container, run:
+# uv run --python .venv/bin/python run_tests.py && test -s logs/tests.log && echo "Verified logs/tests.log exists and is non-empty."
+CMD ["bash"]

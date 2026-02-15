@@ -9,6 +9,7 @@ Detailed harness logic lives in tests/harness/*.
 """
 
 import argparse
+import contextlib
 import signal
 import sys
 import unittest
@@ -21,6 +22,28 @@ from tests.harness.reporter import TestReporter
 from tests.harness.serializer import _run_serializer_tests as harness_run_serializer_tests
 from tests.harness.tokenizer import _run_tokenizer_tests as harness_run_tokenizer_tests
 from tests.harness.tree import TestRunner
+
+TEST_LOG_PATH = Path("logs/tests.log")
+
+
+class TeeStream:
+    """Mirror writes to both console and log file."""
+
+    def __init__(self, *streams):
+        self._streams = streams
+
+    def write(self, data):
+        for stream in self._streams:
+            stream.write(data)
+        return len(data)
+
+    def flush(self):
+        for stream in self._streams:
+            stream.flush()
+
+    def isatty(self):
+        return any(getattr(stream, "isatty", lambda: False)() for stream in self._streams)
+
 
 # Minimal Unix-friendly fix: if stdout is a pipe and the reader (e.g. `head`) closes early,
 # writes would raise BrokenPipeError at interpreter shutdown.
@@ -121,6 +144,12 @@ def parse_args():
             "parse errors (code+line+col) when provided by the fixture."
         ),
     )
+    parser.add_argument(
+        "--summary-file",
+        type=str,
+        default="test-summary.txt",
+        help="Path for generated summary output file (default: test-summary.txt).",
+    )
     args = parser.parse_args()
 
     if args.regressions and args.suite != "all":
@@ -154,6 +183,7 @@ def parse_args():
         "regressions": args.regressions,
         "check_errors": args.check_errors,
         "suite": args.suite,
+        "summary_file": args.summary_file,
     }
 
 
@@ -409,4 +439,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    TEST_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with TEST_LOG_PATH.open("w", encoding="utf-8") as log_file:
+        tee_stdout = TeeStream(sys.__stdout__, log_file)
+        tee_stderr = TeeStream(sys.__stderr__, log_file)
+        with contextlib.redirect_stdout(tee_stdout), contextlib.redirect_stderr(tee_stderr):
+            main()

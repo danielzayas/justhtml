@@ -24,10 +24,22 @@ JustHTML uses the official [html5lib-tests](https://github.com/html5lib/html5lib
 
 ## Running tests
 
-Once the symlinks are set up, you can run the tests using:
+Use the Makefile target to run all tests through `uv` and `.venv`:
+
+```bash
+make test-local
+```
+
+You can still run the harness directly once the symlinks are set up:
 
 ```bash
 python run_tests.py
+```
+
+Every `run_tests.py` execution writes a unified test log to:
+
+```text
+logs/tests.log
 ```
 
 To run only one suite:

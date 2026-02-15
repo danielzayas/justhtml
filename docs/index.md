@@ -39,4 +39,5 @@ A pure Python HTML5 parser that just works.
 - **[Encoding & Byte Input](encoding.md)** - How byte streams are decoded (including `windows-1252` fallback)
 - **[Error Codes](errors.md)** - Parse error codes and their meanings
 - **[Correctness Testing](correctness.md)** - How we verify 100% HTML5 compliance
+- **[Local and Docker Testing](docker.md)** - Run tests with `uv` locally and in Docker
 - **[Playground](playground)** - Run JustHTML in your browser
