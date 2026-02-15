@@ -183,12 +183,12 @@ class TestSerialize(unittest.TestCase):
     def test_to_html_html_attr_value_context(self):
         doc = JustHTML("<b>Hi</b>", fragment=True)
         output = doc.to_html(pretty=False, context=HTMLContext.HTML_ATTR_VALUE, quote='"')
-        assert output == "&lt;b&gt;Hi&lt;/b&gt;"
+        assert output == "&lt;b>Hi&lt;/b>"
 
     def test_to_html_html_attr_value_context_escapes_quotes(self):
         doc = JustHTML('<p class="x">Hi</p>', fragment=True)
         output = doc.to_html(pretty=False, context=HTMLContext.HTML_ATTR_VALUE, quote='"')
-        assert output == "&lt;p class=&quot;x&quot;&gt;Hi&lt;/p&gt;"
+        assert output == "&lt;p class=&quot;x&quot;>Hi&lt;/p>"
 
     def test_to_html_html_js_string_context_escapes_quotes(self):
         doc = JustHTML('<p class="x">Hi</p>', fragment=True)
@@ -593,14 +593,14 @@ class TestSerialize(unittest.TestCase):
         assert serialize_start_tag("span", {"title": "foo"}) == '<span title="foo">'
 
     def test_serialize_start_tag_unquoted_mode_and_escape_lt(self):
-        # In unquoted mode, escape '&' and '<'.
+        # In unquoted mode, escape '&' only (align with html5lib; < is not escaped).
         assert (
             serialize_start_tag(
                 "span",
                 {"title": "a<b&c"},
                 quote_attr_values=False,
             )
-            == "<span title=a&lt;b&amp;c>"
+            == "<span title=a<b&amp;c>"
         )
 
     def test_serialize_start_tag_none_attr_non_minimized(self):

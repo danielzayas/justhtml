@@ -96,9 +96,9 @@ def _choose_attr_quote(value: str | None, forced_quote_char: str | None = None) 
 def _escape_attr_value(value: str | None, quote_char: str) -> str:
     if value is None:
         return ""
-    if "&" not in value and "<" not in value and ">" not in value and quote_char not in value:
+    if "&" not in value and "<" not in value and quote_char not in value:
         return value
-    escaped = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    escaped = value.replace("&", "&amp;").replace("<", "&lt;")
     if quote_char == '"':
         return escaped.replace('"', "&quot;")
     return escaped.replace("'", "&#39;")
@@ -138,7 +138,7 @@ def serialize_start_tag(
                 continue
 
             if not quote_attr_values and _can_unquote_attr_value(value):
-                escaped = value.replace("&", "&amp;").replace("<", "&lt;")
+                escaped = value.replace("&", "&amp;")
                 parts_extend((" ", key, "=", escaped))
                 continue
 
