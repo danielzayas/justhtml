@@ -15,6 +15,52 @@ The suite contains:
 - **Encoding sniffing tests** - Testing BOM/meta charset/transport overrides and legacy fallbacks
 - **9k+ individual test cases** - Covering edge cases, error recovery, and spec compliance
 
+### Language- and Implementation-Independent by Design
+
+`html5lib-tests` was started by the Python `html5lib` project, but the fixture format is intentionally **language neutral** and **implementation neutral**:
+
+- The tests are plain data files (`.dat`, `.test`, `.json`) that describe **input** and **expected output**.
+- Expected results are spec concepts (DOM tree shape, token stream, encoding decision), not Python objects or Python-only APIs.
+- Any parser in any language can run the same fixtures by writing a small adapter that maps fixture fields to that parser's API.
+- JustHTML consumes these files directly via `run_tests.py` and the harness modules in `tests/harness/*`, without changing fixture semantics.
+
+In practice, this gives us a shared contract: if two implementations both pass the same fixture, they agree on behavior required by the HTML Standard.
+
+#### Example 1: Tree-construction fixture (`.dat`)
+
+The parser receives HTML input and must produce a canonical tree, regardless of implementation language:
+
+```text
+#data
+<b><p></b></i>
+
+#document
+| <html>
+|   <head>
+|   <body>
+|     <b>
+|     <p>
+|       <b>
+```
+
+This checks the adoption agency algorithm, a browser-defined behavior that should match across Python, JavaScript, Rust, C++, etc.
+
+#### Example 2: Tokenizer fixture (`.test`)
+
+The tokenizer receives raw text and must emit the same token sequence:
+
+```json
+{
+  "description": "Character reference in text",
+  "input": "A&amp;B",
+  "output": [
+    ["Character", "A&B"]
+  ]
+}
+```
+
+This is not tied to a specific tokenizer class design; it only asserts that the token stream matches the spec.
+
 ### What the Tests Cover
 
 The tests verify correct handling of:
@@ -190,6 +236,31 @@ python run_tests.py -x
 # Check for regressions against baseline
 python run_tests.py --regressions
 ```
+
+### How Local Test Execution Works
+
+When you run `python run_tests.py`, JustHTML acts as a fixture consumer. The upstream fixtures stay implementation-independent, and the local harness translates them into parser calls and comparisons.
+
+```mermaid
+sequenceDiagram
+    participant Dev as Developer
+    participant Runner as run_tests.py
+    participant Fixtures as html5lib-tests fixtures
+    participant Harness as tests/harness/*
+    participant Parser as JustHTML parser
+    participant Reporter as TestReporter
+
+    Dev->>Runner: python run_tests.py --suite all
+    Runner->>Fixtures: Load tree/tokenizer/serializer/encoding cases
+    Runner->>Harness: Dispatch each suite
+    Harness->>Parser: Parse/tokenize/serialize input
+    Parser-->>Harness: Actual output + errors
+    Harness->>Harness: Compare with expected fixture output
+    Harness-->>Reporter: Per-file pass/fail/skip stats
+    Reporter-->>Dev: Console summary + test-summary.txt
+```
+
+This architecture is why the same fixture corpus can validate many projects: each project only changes the adapter layer, not the test definitions.
 
 ### Correctness Benchmark
 
